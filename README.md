@@ -2,7 +2,9 @@
 
 **img2pbr** es una PWA profesional, offline y bilingüe (ES/EN) para generar mapas PBR a partir de una sola imagen. Está orientada a artistas 3D que necesitan un flujo rápido, controlable y local.
 
-**Demo / PWA:** https://yandrox.github.io/img2-pbr-free/
+**Demo / PWA:** https://yandrox.github.io/img2-pbr-free/  
+
+**Descarga APK (Android):** https://github.com/Yandrox/img2-pbr-free/releases/latest/download/img2pbr.apk
 
 ## Novedades implementadas
 
