@@ -325,7 +325,7 @@ function syncViewer3DControls() {
   bind('view3DDisplacement', v.params.displacement, v=>v.toFixed(2));
   bind('view3DEnv', v.params.env, v=>v.toFixed(2));
   $('view3DRotation').checked = v.params.autoRotate;
-  $('view3DRotationVal').textContent = v.params.autoRotate ? 'On' : 'Off';
+  const rv=$('view3DRotationVal'); if(rv) rv.textContent = v.params.autoRotate ? 'On' : 'Off';
 }
 
 function bindViewer3DControls() {
@@ -345,7 +345,7 @@ function bindViewer3DControls() {
   bind('view3DEnv', 'env', v => v.toFixed(2));
   $('view3DRotation').addEventListener('change', e => {
     if (state.viewer3D) state.viewer3D.params.autoRotate = e.target.checked;
-    $('view3DRotationVal').textContent = e.target.checked ? 'On' : 'Off';
+    const rv=$('view3DRotationVal'); if(rv) rv.textContent = e.target.checked ? 'On' : 'Off';
   });
 }
 
