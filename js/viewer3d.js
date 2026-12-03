@@ -120,7 +120,6 @@ attribute vec2 aUv;
 uniform mat4 uMVP;
 uniform mat4 uModel;
 uniform mat3 uNormalMat;
-uniform float uDisplacement;
 varying vec3 vWorldPos;
 varying vec3 vNormal;
 varying vec2 vUv;

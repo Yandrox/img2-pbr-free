@@ -1,4 +1,4 @@
-const CACHE_NAME = 'img2pbr-v6';
+const CACHE_NAME = 'img2pbr-v7';
 const ASSETS = [
   './',
   './index.html',
