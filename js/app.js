@@ -117,7 +117,7 @@ function applyI18n() {
   syncOutputs();
   applyTheme();
   buildMapCards();
-  if (state.maps) renderMaps(state.maps, state.maps.width, state.maps.height);
+  if (state.maps) renderMaps(state.maps, state.maps.outWidth, state.maps.outHeight);
   else clearMaps();
   updateOutputMetaDefault();
 }
@@ -225,14 +225,15 @@ async function generate() {
   try {
     const result = generateAllMaps(state.image, getSettings());
     state.maps = result;
-    renderMaps(result, result.width, result.height);
+    renderMaps(result, result.outWidth, result.outHeight);
     if (state.viewer3D) state.viewer3D.setMaps(result);
     const ms = Math.round(performance.now() - t0);
     els.statusBadge.dataset.state = 'ready';
     els.statusBadge.querySelector('.status-text').textContent = `${t(state.lang,'generatedIn')} ${ms} ms`;
   } catch (err) {
     console.error(err);
-    setStatus('generateError', 'error');
+    els.statusBadge.dataset.state = 'error';
+    els.statusBadge.querySelector('.status-text').textContent = `${t(state.lang,'generateError')}: ${err.message || err}`;
   } finally {
     state.busy = false;
     els.generateBtn.disabled = !state.image;
@@ -272,7 +273,7 @@ function openPreview(key) {
   if (!state.maps?.[key]) return;
   state.previewKey = key;
   els.previewTitle.textContent = t(state.lang,'mapNames')[key] || key;
-  els.previewSub.textContent = `${state.maps.width} × ${state.maps.height} px`;
+  els.previewSub.textContent = `${state.maps.outWidth} × ${state.maps.outHeight} px`;
   drawToCanvas(els.previewCanvas, state.maps[key]);
   els.previewModal.hidden = false;
 }
@@ -286,16 +287,30 @@ function closeHelp() { els.helpModal.hidden = true; }
 function initViewer3D() {
   if (state.viewer3D) return state.viewer3D;
   try { state.viewer3D = new PBRViewer(els.viewer3DCanvas); }
-  catch (err) { console.error(err); setStatus('statusError','error', err.message); return null; }
+  catch (err) {
+    console.error(err);
+    els.statusBadge.dataset.state = 'error';
+    els.statusBadge.querySelector('.status-text').textContent = `WebGL: ${err.message || err}`;
+    return null;
+  }
   return state.viewer3D;
 }
 function openViewer3D() {
-  if (!state.maps) return;
+  if (!state.maps) {
+    setStatus('statusError','error');
+    return;
+  }
   const v = initViewer3D(); if (!v) return;
-  v.setMaps(state.maps);
-  syncViewer3DControls();
-  els.viewer3DModal.hidden = false;
-  requestAnimationFrame(() => { v.resize(); v.start(); });
+  try {
+    v.setMaps(state.maps);
+    syncViewer3DControls();
+    els.viewer3DModal.hidden = false;
+    requestAnimationFrame(() => { v.resize(); v.start(); v.render(); });
+  } catch (err) {
+    console.error(err);
+    els.statusBadge.dataset.state = 'error';
+    els.statusBadge.querySelector('.status-text').textContent = `3D: ${err.message || err}`;
+  }
 }
 function closeViewer3D() { els.viewer3DModal.hidden = true; state.viewer3D?.stop(); }
 

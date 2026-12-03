@@ -350,7 +350,7 @@ export function generateAllMaps(img, settings) {
     invert: settings.metallicInvert,
   });
 
-  return { albedo, normal, roughness, ao, height: heightResult.imageData, metallic, width: src.width, height: src.height };
+  return { albedo, normal, roughness, ao, height: heightResult.imageData, metallic, outWidth: src.width, outHeight: src.height };
 }
 
 export function imageDataToBlob(imageData) {

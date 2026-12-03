@@ -120,15 +120,13 @@ attribute vec2 aUv;
 uniform mat4 uMVP;
 uniform mat4 uModel;
 uniform mat3 uNormalMat;
-uniform sampler2D uHeight;
 uniform float uDisplacement;
 varying vec3 vWorldPos;
 varying vec3 vNormal;
 varying vec2 vUv;
 void main(){
   vUv = aUv;
-  float h = texture2D(uHeight, aUv).r;
-  vec3 displaced = aPos + aNorm * (h - 0.5) * uDisplacement;
+  vec3 displaced = aPos;
   vec4 wp = uModel * vec4(displaced, 1.0);
   vWorldPos = wp.xyz;
   vNormal = normalize(uNormalMat * aNorm);
@@ -145,6 +143,7 @@ uniform sampler2D uNormal;
 uniform sampler2D uRoughness;
 uniform sampler2D uAO;
 uniform sampler2D uMetallic;
+uniform sampler2D uHeight;
 uniform vec3 uLightPos;
 uniform vec3 uCamPos;
 uniform float uLightIntensity;
@@ -152,6 +151,7 @@ uniform float uExposure;
 uniform float uNormalScale;
 uniform float uAOStrength;
 uniform float uEnv;
+uniform float uDisplacement;
 
 vec3 fresnelSchlick(float cosTheta, vec3 F0){
   return F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0);
@@ -189,15 +189,15 @@ void main(){
   vec3 Nt = texture2D(uNormal, vUv).rgb * 2.0 - 1.0;
   Nt.xy *= uNormalScale;
   Nt = normalize(Nt);
-  // build TBN from derivatives
-  vec3 dp1 = dFdx(vWorldPos);
-  vec3 dp2 = dFdy(vWorldPos);
-  vec2 duv1 = dFdx(vUv);
-  vec2 duv2 = dFdy(vUv);
-  vec3 T = normalize(dp1 * duv2.y - dp2 * duv1.y);
-  vec3 B = -normalize(cross(N, T));
+  // derivative-free TBN approximation
+  vec3 up = abs(N.y) < 0.999 ? vec3(0.0,1.0,0.0) : vec3(1.0,0.0,0.0);
+  vec3 T = normalize(cross(up, N));
+  vec3 B = cross(N, T);
   mat3 TBN = mat3(T, B, N);
   N = normalize(TBN * Nt);
+  // simple height-based parallax-ish shading cue
+  float h = texture2D(uHeight, vUv).r;
+  N = normalize(N + vNormal * (h - 0.5) * uDisplacement * 0.5);
 
   vec3 V = normalize(uCamPos - vWorldPos);
   vec3 L = normalize(uLightPos - vWorldPos);
@@ -236,9 +236,7 @@ export class PBRViewer {
     const gl = canvas.getContext('webgl', { antialias: true, alpha: false, premultipliedAlpha: false });
     if (!gl) throw new Error('WebGL no disponible en este dispositivo/navegador.');
     this.gl = gl;
-    if (!gl.getExtension('OES_standard_derivatives')) {
-      console.warn('OES_standard_derivatives not available; normal mapping quality may degrade.');
-    }
+    // OES_standard_derivatives not required after derivative-free TBN fallback
     this.program = createProgram(gl, VS, FS);
     gl.useProgram(this.program);
     this.attribs = {
