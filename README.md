@@ -1,118 +1,89 @@
 # img2pbr
 
-**img2pbr** es una PWA profesional y offline para generar mapas PBR a partir de una sola imagen. Está diseñada para artistas 3D que necesitan un punto de partida rápido y controlable para texturas.
+**img2pbr** es una PWA profesional, offline y bilingüe (ES/EN) para generar mapas PBR a partir de una sola imagen. Está orientada a artistas 3D que necesitan un flujo rápido, controlable y local.
 
 **Demo / PWA:** https://yandrox.github.io/img2-pbr-free/
 
----
+## Novedades implementadas
 
-## Características
-
-- **100% offline**: procesamiento local en el navegador, sin subir imágenes a servidores.
-- **Sin dependencias externas**: sin CDNs, sin librerías remotas, sin servicios de terceros.
-- **PWA instalable**: manifest + service worker, funciona como app.
-- **Control granular** por mapa: intensidad, contraste, brillo, gamma, suavizado, inversión y umbrales.
-- **Vista previa por mapa**: inspección ampliada de cada salida antes de descargar.
-- **Vista previa 3D local**: motor WebGL integrado en el repositorio para previsualizar el material sobre esfera, cubo o plano.
-- **Exportación**: PNG individual por mapa o ZIP con todos los mapas.
-- **Redimensionado de salida**: conserva original o limita a 4096/2048/1024/512 px.
+- Diseño profesional con **tema claro/oscuro**.
+- Interfaz **bilingüe ES/EN**.
+- **Sección de ayuda** integrada en la app (qué es cada mapa y cómo ajustar controles).
+- **Vista previa ampliada** por mapa.
+- **Visor 3D local** (WebGL, sin dependencias) con esfera/cubo/plano, iluminación y controles de material.
+- Generación PBR más realista para **Roughness, Metallic y Height** desde una sola imagen (heurísticas mejoradas + controles manuales).
 
 ## Mapas generados
 
-| Mapa | Descripción | Controles principales |
+| Mapa | Uso | Controles |
 |---|---|---|
-| **Albedo / Base Color** | Copia base de la imagen fuente, alpha opaco. | Tamaño de salida |
-| **Normal** | Normal map en tangent space generado desde height (Sobel). | Intensidad, suavizado previo, invertir X/Y |
-| **Roughness** | Rugosidad derivada de luminancia con ajuste tonal. | Contraste, brillo, gamma, invertir |
-| **Ambient Occlusion** | Aproximación AO basada en muestreo del height field. | Intensidad, radio, contraste |
-| **Height / Displacement** | Mapa de altura en escala de grises. | Contraste, brillo, suavizado, invertir |
-| **Metallic** | Máscara metálica heurística conservadora. | Umbral, suavidad, invertir |
+| **Albedo** | Color base difuso | Tamaño de salida |
+| **Normal** | Detalle de superficie en tangent space | Intensidad, pre-blur, invertir X/Y |
+| **Roughness** | Difuso vs. pulido (microsuperficie) | Contraste, brillo, gamma, invertir |
+| **Ambient Occlusion** | Oscurece cavidades | Intensidad, radio, contraste |
+| **Height / Displacement** | Relieve para parallax/displacement | Contraste, brillo, suavizado, invertir |
+| **Metallic** | Máscara dieléctrico/metálico | Umbral, suavidad, invertir |
 
-> **Nota**: los mapas son una aproximación generada desde una sola imagen. Para materiales físicamente precisos, úsalos como base y retócalos en tu pipeline habitual (Substance, Blender, Photoshop, Krita, etc.).
+## Cómo se estiman Roughness / Metallic / Height
 
-## Vista previa 3D
+Al trabajar desde una sola imagen, no existe verdad física perfecta; la app usa heurísticas controlables:
 
-La vista 3D usa un motor WebGL propio incluido en `js/viewer3d.js` (sin dependencias). Carga los mapas generados como texturas y permite ajustar:
+- **Height**: luminancia + preservación de detalle local (base suavizada + detalle de alta frecuencia), con normalización y ajustes tonales.
+- **Roughness**: combina luminancia invertida, varianza local (microdetalle) y pistas de saturación/luminancia; luego aplica contraste/brillo/gamma.
+- **Metallic**: estima probabilidad metálica usando brillo, saturación, varianza local y croma; aplica umbral/suavidad/smoothstep para una máscara editable.
 
-- Modelo: esfera / cubo / plano
-- Intensidad de luz
-- Exposición
-- Escala de normal
-- Fuerza de AO
-- Displacement (en plano)
-- Rotación automática
-- Nivel de entorno
+Esto entrega un punto de partida realista y ajustable, sin sacrificar el control manual del artista.
 
-Controles: arrastrar para rotar, rueda/pellizco para zoom.
+## Vista 3D
+
+El visor 3D está integrado en el propio repo (`js/viewer3d.js`), sin librerías externas:
+
+- Primitivas: esfera, cubo, plano.
+- Iluminación PBR simplificada (GGX).
+- Controles: intensidad de luz, exposición, escala de normal, fuerza AO, displacement, entorno, rotación auto.
+- Interacción: arrastrar para rotar, rueda/pellizco para zoom.
+
+## Privacidad y offline
+
+- 100% local: las imágenes no salen del dispositivo.
+- Sin CDNs ni dependencias externas.
+- PWA instalable con service worker.
 
 ## Uso
 
-1. Abre la PWA: https://yandrox.github.io/img2-pbr-free/
-2. Carga una imagen (arrastrar o seleccionar).
-3. Ajusta los parámetros de generación.
-4. Pulsa **Generar mapas**.
-5. Inspecciona cada mapa con la vista previa o abre la **Vista 3D**.
-6. Descarga PNGs individuales o el ZIP completo.
+1. Abre https://yandrox.github.io/img2-pbr-free/
+2. Carga una imagen.
+3. Ajusta parámetros.
+4. Genera mapas.
+5. Previsualiza (2D/3D) y descarga PNG o ZIP.
 
 ## Desarrollo local
 
-Proyecto estático, sin build step.
-
 ```bash
-# Clonar
 git clone https://github.com/Yandrox/img2-pbr-free.git
 cd img2-pbr-free
-
-# Servir localmente
 python3 -m http.server 8080
-# Abrir http://localhost:8080
+# http://localhost:8080
 ```
 
-También funciona con cualquier servidor estático (`npx serve`, VS Code Live Server, etc.).
-
-## Estructura del proyecto
+## Estructura
 
 ```text
-img2-pbr-free/
-├── .github/workflows/
-│   └── deploy-pages.yml      # Deploy automático a GitHub Pages
-├── assets/
-│   └── icons/                # Iconos PWA (SVG, PNG 192/512)
-├── css/
-│   └── styles.css            # UI profesional oscura
+.
+├── assets/icons/          # Iconos PWA
+├── css/styles.css         # Estilos (tema claro/oscuro)
 ├── js/
-│   ├── app.js                # Estado, UI, eventos, exportación
-│   ├── icons.js              # Librería de iconos SVG local
-│   ├── pbr.js                # Generación de mapas PBR (Canvas/ImageData)
-│   ├── viewer3d.js           # Motor WebGL PBR local (sin deps)
-│   └── zip.js                # Empaquetado ZIP store (sin deps)
-├── index.html                # Aplicación principal
-├── manifest.webmanifest      # Manifest PWA
-├── sw.js                     # Service Worker (cache offline)
-├── LICENSE                   # MIT
+│   ├── app.js             # UI, estado, i18n, eventos, export
+│   ├── i18n.js            # Traducciones ES/EN y ayuda
+│   ├── icons.js           # Iconos SVG locales
+│   ├── pbr.js             # Generación de mapas PBR
+│   ├── viewer3d.js        # Visor 3D WebGL local
+│   └── zip.js             # ZIP local
+├── index.html
+├── manifest.webmanifest
+├── sw.js
 └── README.md
 ```
-
-## Detalles técnicos
-
-- **Normal map**: gradiente Sobel sobre el height field, con control de intensidad e inversión de ejes X/Y.
-- **AO**: muestreo multi-anillo alrededor de cada píxel comparando diferencias de altura; aproximación rápida, no ray tracing.
-- **Metallic**: heurística basada en luminancia y saturación (conservadora por defecto). Requiere ajuste manual para casos reales.
-- **ZIP**: implementación store (sin compresión) para máxima compatibilidad y cero dependencias.
-- **3D**: WebGL 1.0, PBR simplificado (GGX + Schlick Fresnel + Smith geometry), normal mapping por derivadas, environment approximation.
-
-## Compatibilidad
-
-- Navegadores modernos con Canvas, Blob, ES Modules y WebGL 1.0.
-- Funciona en escritorio y móvil.
-- La vista 3D requiere WebGL; el resto de la app funciona sin él.
-
-## Despliegue en GitHub Pages
-
-El repositorio incluye workflow de GitHub Actions (`.github/workflows/deploy-pages.yml`).
-
-1. En **Settings → Pages**, selecciona **Source: GitHub Actions**.
-2. Cada push a `main` despliega automáticamente.
 
 ## Licencia
 

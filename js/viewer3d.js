@@ -383,7 +383,9 @@ export class PBRViewer {
     this.resize();
     const gl = this.gl;
     gl.enable(gl.DEPTH_TEST);
-    gl.clearColor(0.043, 0.063, 0.09, 1.0);
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    if (isLight) gl.clearColor(0.86, 0.90, 0.94, 1.0);
+    else gl.clearColor(0.043, 0.063, 0.09, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(this.program);
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,16 +16,24 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" fill="#202833"/><path d="M7 16l3.5-4.5 2.5 2.5 1.8-1.8L18 16" stroke="#d7dde6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="8.5" r="1.3" fill="#d7dde6"/></svg>
+          <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" fill="var(--brand-bg,#202833)"/><path d="M7 16l3.5-4.5 2.5 2.5 1.8-1.8L18 16" stroke="var(--brand-fg,#d7dde6)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="8.5" r="1.3" fill="var(--brand-fg,#d7dde6)"/></svg>
         </div>
         <div class="brand-text">
           <span class="brand-name">img2pbr</span>
-          <span class="brand-sub">PBR Texture Generator</span>
+          <span class="brand-sub" data-i18n="brandSub">Generador de texturas PBR</span>
         </div>
       </div>
       <div class="topbar-right">
-        <span id="statusBadge" class="status" data-state="ready"><span class="status-dot"></span><span class="status-text">Listo</span></span>
-        <button id="installBtn" class="btn btn-ghost" type="button" hidden>Instalar</button>
+        <span id="statusBadge" class="status" data-state="ready"><span class="status-dot"></span><span class="status-text" data-i18n="statusReady">Listo</span></span>
+        <div class="topbar-controls">
+          <select id="langSelect" class="select-input select-mini" aria-label="Language">
+            <option value="es">ES</option>
+            <option value="en">EN</option>
+          </select>
+          <button id="themeBtn" class="icon-btn top-icon-btn" type="button" title="Tema" aria-label="Cambiar tema"></button>
+          <button id="helpBtn" class="icon-btn top-icon-btn" type="button" title="Ayuda" aria-label="Ayuda"></button>
+        </div>
+        <button id="installBtn" class="btn btn-ghost btn-sm" type="button" hidden data-i18n="install">Instalar</button>
       </div>
     </header>
 
@@ -33,21 +41,21 @@
       <aside class="sidebar">
         <section class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">Fuente</h2>
-            <span class="panel-meta" id="sourceMeta">Sin imagen</span>
+            <h2 class="panel-title" data-i18n="source">Fuente</h2>
+            <span class="panel-meta" id="sourceMeta" data-i18n="noImage">Sin imagen</span>
           </div>
           <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Cargar imagen fuente">
             <input id="fileInput" type="file" accept="image/*" hidden>
             <div id="dropEmpty" class="drop-empty">
               <div class="drop-icon" id="dropIcon"></div>
-              <p class="drop-title">Cargar imagen</p>
-              <p class="drop-desc">Arrastra un archivo o haz clic para seleccionar. PNG, JPG, WebP.</p>
+              <p class="drop-title" data-i18n="loadImage">Cargar imagen</p>
+              <p class="drop-desc" data-i18n="dropDesc">Arrastra un archivo o haz clic para seleccionar. PNG, JPG, WebP.</p>
             </div>
             <div id="dropPreview" class="drop-preview" hidden>
               <img id="sourcePreview" alt="Imagen fuente">
               <div class="drop-preview-bar">
                 <span id="fileName" class="file-name"></span>
-                <button id="changeImageBtn" class="btn btn-ghost btn-xs" type="button">Cambiar</button>
+                <button id="changeImageBtn" class="btn btn-ghost btn-xs" type="button" data-i18n="change">Cambiar</button>
               </div>
             </div>
           </div>
@@ -55,106 +63,52 @@
 
         <section class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">Ajustes de generación</h2>
-            <button id="resetSettingsBtn" class="btn btn-ghost btn-xs" type="button">Restablecer</button>
+            <h2 class="panel-title" data-i18n="settings">Ajustes de generación</h2>
+            <button id="resetSettingsBtn" class="btn btn-ghost btn-xs" type="button" data-i18n="reset">Restablecer</button>
           </div>
 
           <div class="settings-group">
-            <h3 class="group-title">Normal</h3>
-            <div class="field">
-              <div class="field-row"><label for="normalStrength">Intensidad</label><output id="normalStrengthVal">2.0</output></div>
-              <input id="normalStrength" type="range" min="0.1" max="10" step="0.1" value="2.0">
-            </div>
-            <div class="field">
-              <div class="field-row"><label for="normalBlur">Suavizado previo</label><output id="normalBlurVal">0</output></div>
-              <input id="normalBlur" type="range" min="0" max="5" step="1" value="0">
-            </div>
-            <div class="field field-toggle">
-              <label for="normalInvertY">Invertir eje Y (DirectX)</label>
-              <label class="switch"><input id="normalInvertY" type="checkbox"><span></span></label>
-            </div>
-            <div class="field field-toggle">
-              <label for="normalInvertX">Invertir eje X</label>
-              <label class="switch"><input id="normalInvertX" type="checkbox"><span></span></label>
-            </div>
+            <h3 class="group-title" data-i18n="normal">Normal</h3>
+            <div class="field"><div class="field-row"><label for="normalStrength" data-i18n="strength">Intensidad</label><output id="normalStrengthVal">2.0</output></div><input id="normalStrength" type="range" min="0.1" max="10" step="0.1" value="2.0"></div>
+            <div class="field"><div class="field-row"><label for="normalBlur" data-i18n="preBlur">Suavizado previo</label><output id="normalBlurVal">0</output></div><input id="normalBlur" type="range" min="0" max="5" step="1" value="0"></div>
+            <div class="field field-toggle"><label for="normalInvertY" data-i18n="invertY">Invertir eje Y (DirectX)</label><label class="switch"><input id="normalInvertY" type="checkbox"><span></span></label></div>
+            <div class="field field-toggle"><label for="normalInvertX" data-i18n="invertX">Invertir eje X</label><label class="switch"><input id="normalInvertX" type="checkbox"><span></span></label></div>
           </div>
 
           <div class="settings-group">
-            <h3 class="group-title">Roughness</h3>
-            <div class="field">
-              <div class="field-row"><label for="roughnessContrast">Contraste</label><output id="roughnessContrastVal">1.00</output></div>
-              <input id="roughnessContrast" type="range" min="0.10" max="3.00" step="0.05" value="1.00">
-            </div>
-            <div class="field">
-              <div class="field-row"><label for="roughnessBrightness">Brillo</label><output id="roughnessBrightnessVal">0</output></div>
-              <input id="roughnessBrightness" type="range" min="-128" max="128" step="1" value="0">
-            </div>
-            <div class="field">
-              <div class="field-row"><label for="roughnessGamma">Gamma</label><output id="roughnessGammaVal">1.00</output></div>
-              <input id="roughnessGamma" type="range" min="0.20" max="3.00" step="0.05" value="1.00">
-            </div>
-            <div class="field field-toggle">
-              <label for="roughnessInvert">Invertir</label>
-              <label class="switch"><input id="roughnessInvert" type="checkbox" checked><span></span></label>
-            </div>
+            <h3 class="group-title" data-i18n="roughness">Roughness</h3>
+            <div class="field"><div class="field-row"><label for="roughnessContrast" data-i18n="contrast">Contraste</label><output id="roughnessContrastVal">1.00</output></div><input id="roughnessContrast" type="range" min="0.10" max="3.00" step="0.05" value="1.00"></div>
+            <div class="field"><div class="field-row"><label for="roughnessBrightness" data-i18n="brightness">Brillo</label><output id="roughnessBrightnessVal">0</output></div><input id="roughnessBrightness" type="range" min="-128" max="128" step="1" value="0"></div>
+            <div class="field"><div class="field-row"><label for="roughnessGamma" data-i18n="gamma">Gamma</label><output id="roughnessGammaVal">1.00</output></div><input id="roughnessGamma" type="range" min="0.20" max="3.00" step="0.05" value="1.00"></div>
+            <div class="field field-toggle"><label for="roughnessInvert" data-i18n="invert">Invertir</label><label class="switch"><input id="roughnessInvert" type="checkbox"><span></span></label></div>
           </div>
 
           <div class="settings-group">
-            <h3 class="group-title">Ambient Occlusion</h3>
-            <div class="field">
-              <div class="field-row"><label for="aoStrength">Intensidad</label><output id="aoStrengthVal">1.00</output></div>
-              <input id="aoStrength" type="range" min="0.00" max="4.00" step="0.05" value="1.00">
-            </div>
-            <div class="field">
-              <div class="field-row"><label for="aoRadius">Radio</label><output id="aoRadiusVal">4</output></div>
-              <input id="aoRadius" type="range" min="1" max="12" step="1" value="4">
-            </div>
-            <div class="field">
-              <div class="field-row"><label for="aoContrast">Contraste</label><output id="aoContrastVal">1.00</output></div>
-              <input id="aoContrast" type="range" min="0.10" max="3.00" step="0.05" value="1.00">
-            </div>
+            <h3 class="group-title" data-i18n="ao">Ambient Occlusion</h3>
+            <div class="field"><div class="field-row"><label for="aoStrength" data-i18n="strength">Intensidad</label><output id="aoStrengthVal">1.00</output></div><input id="aoStrength" type="range" min="0.00" max="4.00" step="0.05" value="1.00"></div>
+            <div class="field"><div class="field-row"><label for="aoRadius" data-i18n="radius">Radio</label><output id="aoRadiusVal">4</output></div><input id="aoRadius" type="range" min="1" max="12" step="1" value="4"></div>
+            <div class="field"><div class="field-row"><label for="aoContrast" data-i18n="contrast">Contraste</label><output id="aoContrastVal">1.00</output></div><input id="aoContrast" type="range" min="0.10" max="3.00" step="0.05" value="1.00"></div>
           </div>
 
           <div class="settings-group">
-            <h3 class="group-title">Height / Displacement</h3>
-            <div class="field">
-              <div class="field-row"><label for="heightContrast">Contraste</label><output id="heightContrastVal">1.00</output></div>
-              <input id="heightContrast" type="range" min="0.10" max="3.00" step="0.05" value="1.00">
-            </div>
-            <div class="field">
-              <div class="field-row"><label for="heightBrightness">Brillo</label><output id="heightBrightnessVal">0</output></div>
-              <input id="heightBrightness" type="range" min="-128" max="128" step="1" value="0">
-            </div>
-            <div class="field">
-              <div class="field-row"><label for="heightBlur">Suavizado</label><output id="heightBlurVal">0</output></div>
-              <input id="heightBlur" type="range" min="0" max="5" step="1" value="0">
-            </div>
-            <div class="field field-toggle">
-              <label for="heightInvert">Invertir</label>
-              <label class="switch"><input id="heightInvert" type="checkbox"><span></span></label>
-            </div>
+            <h3 class="group-title" data-i18n="height">Height / Displacement</h3>
+            <div class="field"><div class="field-row"><label for="heightContrast" data-i18n="contrast">Contraste</label><output id="heightContrastVal">1.00</output></div><input id="heightContrast" type="range" min="0.10" max="3.00" step="0.05" value="1.00"></div>
+            <div class="field"><div class="field-row"><label for="heightBrightness" data-i18n="brightness">Brillo</label><output id="heightBrightnessVal">0</output></div><input id="heightBrightness" type="range" min="-128" max="128" step="1" value="0"></div>
+            <div class="field"><div class="field-row"><label for="heightBlur" data-i18n="blur">Suavizado</label><output id="heightBlurVal">0</output></div><input id="heightBlur" type="range" min="0" max="5" step="1" value="0"></div>
+            <div class="field field-toggle"><label for="heightInvert" data-i18n="invert">Invertir</label><label class="switch"><input id="heightInvert" type="checkbox"><span></span></label></div>
           </div>
 
           <div class="settings-group">
-            <h3 class="group-title">Metallic</h3>
-            <div class="field">
-              <div class="field-row"><label for="metallicThreshold">Umbral</label><output id="metallicThresholdVal">245</output></div>
-              <input id="metallicThreshold" type="range" min="0" max="255" step="1" value="245">
-            </div>
-            <div class="field">
-              <div class="field-row"><label for="metallicSoftness">Suavidad</label><output id="metallicSoftnessVal">20</output></div>
-              <input id="metallicSoftness" type="range" min="1" max="128" step="1" value="20">
-            </div>
-            <div class="field field-toggle">
-              <label for="metallicInvert">Invertir</label>
-              <label class="switch"><input id="metallicInvert" type="checkbox"><span></span></label>
-            </div>
+            <h3 class="group-title" data-i18n="metallic">Metallic</h3>
+            <div class="field"><div class="field-row"><label for="metallicThreshold" data-i18n="threshold">Umbral</label><output id="metallicThresholdVal">200</output></div><input id="metallicThreshold" type="range" min="0" max="255" step="1" value="200"></div>
+            <div class="field"><div class="field-row"><label for="metallicSoftness" data-i18n="softness">Suavidad</label><output id="metallicSoftnessVal">40</output></div><input id="metallicSoftness" type="range" min="1" max="128" step="1" value="40"></div>
+            <div class="field field-toggle"><label for="metallicInvert" data-i18n="invert">Invertir</label><label class="switch"><input id="metallicInvert" type="checkbox"><span></span></label></div>
           </div>
 
           <div class="settings-group">
-            <h3 class="group-title">Salida</h3>
+            <h3 class="group-title" data-i18n="output">Salida</h3>
             <div class="field">
-              <div class="field-row"><label for="outputSize">Tamaño máximo</label><output id="outputSizeVal">Original</output></div>
+              <div class="field-row"><label for="outputSize" data-i18n="maxSize">Tamaño máximo</label><output id="outputSizeVal">Original</output></div>
               <select id="outputSize" class="select-input">
                 <option value="original" selected>Original</option>
                 <option value="4096">4096 px</option>
@@ -167,12 +121,8 @@
         </section>
 
         <div class="sidebar-actions">
-          <button id="generateBtn" class="btn btn-primary" type="button" disabled>
-            <span class="btn-icon" id="genIcon"></span>Generar mapas
-          </button>
-          <button id="downloadAllBtn" class="btn btn-secondary" type="button" disabled>
-            <span class="btn-icon" id="dlAllIcon"></span>Descargar ZIP
-          </button>
+          <button id="generateBtn" class="btn btn-primary" type="button" disabled><span class="btn-icon" id="genIcon"></span><span data-i18n="generate">Generar mapas</span></button>
+          <button id="downloadAllBtn" class="btn btn-secondary" type="button" disabled><span class="btn-icon" id="dlAllIcon"></span><span data-i18n="downloadZip">Descargar ZIP</span></button>
         </div>
       </aside>
 
@@ -180,18 +130,14 @@
         <section class="panel panel-fill">
           <div class="panel-header">
             <div>
-              <h2 class="panel-title">Mapas generados</h2>
-              <p class="panel-meta" id="outputMeta">Carga una imagen y genera los mapas PBR.</p>
+              <h2 class="panel-title" data-i18n="generatedMaps">Mapas generados</h2>
+              <p class="panel-meta" id="outputMeta" data-i18n="outputHint">Carga una imagen y genera los mapas PBR.</p>
             </div>
             <div class="panel-tools">
-              <button id="open3DBtn" class="btn btn-secondary btn-sm" type="button" disabled>
-                <span class="btn-icon" id="btn3dIcon"></span>Vista 3D
-              </button>
+              <button id="open3DBtn" class="btn btn-secondary btn-sm" type="button" disabled><span class="btn-icon" id="btn3dIcon"></span><span data-i18n="view3d">Vista 3D</span></button>
             </div>
           </div>
-          <div class="maps-grid" id="mapsGrid">
-            <!-- Map cards injected by JS -->
-          </div>
+          <div class="maps-grid" id="mapsGrid"></div>
         </section>
       </main>
     </div>
@@ -206,14 +152,12 @@
           <p id="previewSub" class="modal-sub"></p>
         </div>
         <div class="modal-actions">
-          <button id="previewDownloadBtn" class="btn btn-ghost btn-sm" type="button">Descargar PNG</button>
+          <button id="previewDownloadBtn" class="btn btn-ghost btn-sm" type="button" data-i18n="downloadPng">Descargar PNG</button>
           <button id="previewCloseBtn" class="btn btn-ghost btn-sm modal-close" type="button" aria-label="Cerrar"></button>
         </div>
       </div>
       <div class="modal-body preview-body">
-        <div class="preview-canvas-wrap" id="previewWrap">
-          <canvas id="previewCanvas"></canvas>
-        </div>
+        <div class="preview-canvas-wrap"><canvas id="previewCanvas"></canvas></div>
       </div>
     </div>
   </div>
@@ -223,56 +167,48 @@
     <div class="modal-dialog modal-dialog-xl" role="dialog" aria-modal="true" aria-labelledby="viewer3DTitle">
       <div class="modal-head">
         <div>
-          <h3 id="viewer3DTitle" class="modal-title">Vista previa 3D</h3>
-          <p class="modal-sub">Motor PBR local. Arrastra para rotar, rueda/pellizco para zoom.</p>
+          <h3 id="viewer3DTitle" class="modal-title" data-i18n="view3dTitle">Vista previa 3D</h3>
+          <p class="modal-sub" data-i18n="view3dSub">Motor PBR local. Arrastra para rotar, rueda/pellizco para zoom.</p>
         </div>
         <div class="modal-actions">
           <button id="viewer3DCloseBtn" class="btn btn-ghost btn-sm modal-close" type="button" aria-label="Cerrar"></button>
         </div>
       </div>
       <div class="modal-body viewer3d-body">
-        <div class="viewer3d-canvas-wrap">
-          <canvas id="viewer3DCanvas"></canvas>
-        </div>
+        <div class="viewer3d-canvas-wrap"><canvas id="viewer3DCanvas"></canvas></div>
         <div class="viewer3d-controls">
-          <div class="field">
-            <div class="field-row"><label for="view3DModel">Modelo</label></div>
+          <div class="field"><div class="field-row"><label for="view3DModel" data-i18n="model">Modelo</label></div>
             <select id="view3DModel" class="select-input">
-              <option value="sphere" selected>Esfera</option>
-              <option value="cube">Cubo</option>
-              <option value="plane">Plano</option>
+              <option value="sphere" selected data-i18n-option="sphere">Esfera</option>
+              <option value="cube" data-i18n-option="cube">Cubo</option>
+              <option value="plane" data-i18n-option="plane">Plano</option>
             </select>
           </div>
-          <div class="field">
-            <div class="field-row"><label for="view3DLight">Intensidad luz</label><output id="view3DLightVal">1.50</output></div>
-            <input id="view3DLight" type="range" min="0" max="5" step="0.05" value="1.5">
-          </div>
-          <div class="field">
-            <div class="field-row"><label for="view3DExposure">Exposición</label><output id="view3DExposureVal">1.00</output></div>
-            <input id="view3DExposure" type="range" min="0.1" max="3" step="0.05" value="1.0">
-          </div>
-          <div class="field">
-            <div class="field-row"><label for="view3DNormalScale">Escala normal</label><output id="view3DNormalScaleVal">1.00</output></div>
-            <input id="view3DNormalScale" type="range" min="0" max="2" step="0.05" value="1.0">
-          </div>
-          <div class="field">
-            <div class="field-row"><label for="view3DAOStrength">Fuerza AO</label><output id="view3DAOStrengthVal">1.00</output></div>
-            <input id="view3DAOStrength" type="range" min="0" max="2" step="0.05" value="1.0">
-          </div>
-          <div class="field">
-            <div class="field-row"><label for="view3DDisplacement">Displacement</label><output id="view3DDisplacementVal">0.00</output></div>
-            <input id="view3DDisplacement" type="range" min="0" max="0.3" step="0.01" value="0.0">
-          </div>
-          <div class="field">
-            <div class="field-row"><label for="view3DRotation">Rotación auto</label><output id="view3DRotationVal">On</output></div>
-            <label class="switch"><input id="view3DRotation" type="checkbox" checked><span></span></label>
-          </div>
-          <div class="field">
-            <div class="field-row"><label for="view3DEnv">Entorno</label><output id="view3DEnvVal">0.35</output></div>
-            <input id="view3DEnv" type="range" min="0" max="1" step="0.05" value="0.35">
-          </div>
+          <div class="field"><div class="field-row"><label for="view3DLight" data-i18n="lightIntensity">Intensidad luz</label><output id="view3DLightVal">1.50</output></div><input id="view3DLight" type="range" min="0" max="5" step="0.05" value="1.5"></div>
+          <div class="field"><div class="field-row"><label for="view3DExposure" data-i18n="exposure">Exposición</label><output id="view3DExposureVal">1.00</output></div><input id="view3DExposure" type="range" min="0.1" max="3" step="0.05" value="1.0"></div>
+          <div class="field"><div class="field-row"><label for="view3DNormalScale" data-i18n="normalScale">Escala normal</label><output id="view3DNormalScaleVal">1.00</output></div><input id="view3DNormalScale" type="range" min="0" max="2" step="0.05" value="1.0"></div>
+          <div class="field"><div class="field-row"><label for="view3DAOStrength" data-i18n="aoStrength">Fuerza AO</label><output id="view3DAOStrengthVal">1.00</output></div><input id="view3DAOStrength" type="range" min="0" max="2" step="0.05" value="1.0"></div>
+          <div class="field"><div class="field-row"><label for="view3DDisplacement" data-i18n="displacement">Displacement</label><output id="view3DDisplacementVal">0.00</output></div><input id="view3DDisplacement" type="range" min="0" max="0.3" step="0.01" value="0.0"></div>
+          <div class="field"><div class="field-row"><label for="view3DEnv" data-i18n="environment">Entorno</label><output id="view3DEnvVal">0.35</output></div><input id="view3DEnv" type="range" min="0" max="1" step="0.05" value="0.35"></div>
+          <div class="field field-toggle"><label for="view3DRotation" data-i18n="autoRotate">Rotación auto</label><label class="switch"><input id="view3DRotation" type="checkbox" checked><span></span></label></div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div id="helpModal" class="modal" hidden>
+    <div class="modal-backdrop" id="helpBackdrop"></div>
+    <div class="modal-dialog modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="helpTitle" class="modal-title" data-i18n="helpTitle">Ayuda</h3>
+          <p class="modal-sub" data-i18n="helpSub">Guía rápida de mapas PBR y controles.</p>
+        </div>
+        <div class="modal-actions">
+          <button id="helpCloseBtn" class="btn btn-ghost btn-sm modal-close" type="button" aria-label="Cerrar"></button>
+        </div>
+      </div>
+      <div class="modal-body help-body" id="helpContent"></div>
     </div>
   </div>
 
