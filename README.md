@@ -4,7 +4,9 @@
 
 **Demo / PWA:** https://yandrox.github.io/img2-pbr-free/  
 
-**Descarga APK (Android):** https://github.com/Yandrox/img2-pbr-free/releases/latest/download/img2pbr.apk
+**Descarga APK (Android):** https://github.com/Yandrox/img2-pbr-free/releases/latest/download/img2pbr.apk  
+
+La APK disponible en Releases tiene el mismo contenido de este repositorio y fue compilada por mí usando WebToApp.
 
 ## Novedades implementadas
 
