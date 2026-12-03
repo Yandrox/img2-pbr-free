@@ -301,8 +301,8 @@ export class PBRViewer {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     if (pixels instanceof ImageData) {
@@ -319,19 +319,21 @@ export class PBRViewer {
     gl.bindTexture(gl.TEXTURE_2D, this.textures[name]);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imageData);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   }
 
   setMaps(maps) {
-    if (maps.albedo) this.updateTexture('albedo', maps.albedo);
-    if (maps.normal) this.updateTexture('normal', maps.normal);
-    if (maps.roughness) this.updateTexture('roughness', maps.roughness);
-    if (maps.ao) this.updateTexture('ao', maps.ao);
-    if (maps.metallic) this.updateTexture('metallic', maps.metallic);
-    if (maps.height) this.updateTexture('height', maps.height);
+    const toImg = (m) => (m instanceof ImageData) ? m : new ImageData(new Uint8ClampedArray(m.data), m.width, m.height);
+    if (maps.albedo) this.updateTexture('albedo', toImg(maps.albedo));
+    if (maps.normal) this.updateTexture('normal', toImg(maps.normal));
+    if (maps.roughness) this.updateTexture('roughness', toImg(maps.roughness));
+    if (maps.ao) this.updateTexture('ao', toImg(maps.ao));
+    if (maps.metallic) this.updateTexture('metallic', toImg(maps.metallic));
+    if (maps.height) this.updateTexture('height', toImg(maps.height));
+    this.render();
   }
 
   _bindInput() {
@@ -372,8 +374,8 @@ export class PBRViewer {
   resize() {
     const c = this.canvas;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.floor(c.clientWidth * dpr);
-    const h = Math.floor(c.clientHeight * dpr);
+    const w = Math.max(1, Math.floor(c.clientWidth * dpr));
+    const h = Math.max(1, Math.floor(c.clientHeight * dpr));
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; this.gl.viewport(0,0,w,h); }
   }
 

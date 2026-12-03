@@ -296,16 +296,17 @@ function initViewer3D() {
   return state.viewer3D;
 }
 function openViewer3D() {
-  if (!state.maps) {
-    setStatus('statusError','error');
-    return;
-  }
+  if (!state.maps) { setStatus('statusError','error'); return; }
   const v = initViewer3D(); if (!v) return;
   try {
-    v.setMaps(state.maps);
     syncViewer3DControls();
     els.viewer3DModal.hidden = false;
-    requestAnimationFrame(() => { v.resize(); v.start(); v.render(); });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      v.resize();
+      v.setMaps(state.maps);
+      v.start();
+      v.render();
+    }));
   } catch (err) {
     console.error(err);
     els.statusBadge.dataset.state = 'error';
