@@ -1,31 +1,16 @@
 {
-  "name": "img2pbr — Generador de texturas PBR",
+  "name": "img2pbr — PBR Texture Generator",
   "short_name": "img2pbr",
-  "description": "Genera mapas PBR (Normal, Roughness, AO, Height, Metallic) desde una imagen. 100% offline, para artistas 3D.",
+  "description": "Generador profesional de texturas PBR desde una imagen. Normal, Roughness, AO, Height, Metallic. 100% offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f131a",
-  "theme_color": "#141821",
+  "background_color": "#11161d",
+  "theme_color": "#11161d",
   "orientation": "any",
   "icons": [
-    {
-      "src": "./assets/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./assets/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./assets/icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "./assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

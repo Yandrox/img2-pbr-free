@@ -3,161 +3,277 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#141821">
-  <meta name="description" content="Genera mapas PBR (Normal, Roughness, AO, Height, Metallic) desde una imagen. 100% offline, pensado para artistas 3D.">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>img2pbr — Generador de texturas PBR</title>
+  <meta name="theme-color" content="#11161d">
+  <meta name="description" content="Generador profesional de texturas PBR desde una imagen. Normal, Roughness, AO, Height, Metallic. 100% offline.">
+  <title>img2pbr — PBR Texture Generator</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app">
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="3" y="3" width="26" height="26" rx="7" fill="url(#g)"/>
-            <path d="M10 21l4-5 3 3 2-2 3 4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="12" cy="12" r="1.8" fill="#fff" opacity=".9"/>
-            <defs><linearGradient id="g" x1="3" y1="3" x2="29" y2="29"><stop stop-color="#6AE3FF"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient></defs>
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" fill="#202833"/><path d="M7 16l3.5-4.5 2.5 2.5 1.8-1.8L18 16" stroke="#d7dde6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="8.5" r="1.3" fill="#d7dde6"/></svg>
         </div>
-        <div>
-          <p class="brand-name">img2pbr</p>
-          <p class="brand-tag">PBR Texture Generator</p>
+        <div class="brand-text">
+          <span class="brand-name">img2pbr</span>
+          <span class="brand-sub">PBR Texture Generator</span>
         </div>
       </div>
-      <div class="topbar-actions">
-        <span id="statusBadge" class="status-badge" role="status" aria-live="polite">
-          <span class="status-dot"></span> Listo
-        </span>
-        <button id="installBtn" class="btn btn-ghost" type="button" hidden>Instalar app</button>
+      <div class="topbar-right">
+        <span id="statusBadge" class="status" data-state="ready"><span class="status-dot"></span><span class="status-text">Listo</span></span>
+        <button id="installBtn" class="btn btn-ghost" type="button" hidden>Instalar</button>
       </div>
     </header>
 
-    <main class="workspace">
-      <section class="panel panel-input" aria-labelledby="input-title">
-        <div class="panel-head">
-          <div>
-            <p class="eyebrow">1 · Entrada</p>
-            <h1 id="input-title">Imagen fuente</h1>
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Fuente</h2>
+            <span class="panel-meta" id="sourceMeta">Sin imagen</span>
           </div>
-          <p class="panel-hint">PNG, JPG, WebP. El procesamiento se realiza localmente en tu dispositivo.</p>
-        </div>
-
-        <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Subir imagen fuente">
-          <input id="fileInput" type="file" accept="image/*" hidden>
-          <div class="dropzone-empty" id="dropEmpty">
-            <div class="drop-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4m0 0l4 4m-4-4L8 8"/><path d="M4 18v1a1 1 0 001 1h14a1 1 0 001-1v-1"/></svg>
+          <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Cargar imagen fuente">
+            <input id="fileInput" type="file" accept="image/*" hidden>
+            <div id="dropEmpty" class="drop-empty">
+              <div class="drop-icon" id="dropIcon"></div>
+              <p class="drop-title">Cargar imagen</p>
+              <p class="drop-desc">Arrastra un archivo o haz clic para seleccionar. PNG, JPG, WebP.</p>
             </div>
-            <p class="drop-title">Arrastra una imagen o haz clic para subir</p>
-            <p class="drop-sub">La textura base se usará para generar los mapas PBR</p>
-          </div>
-          <div class="dropzone-preview" id="dropPreview" hidden>
-            <img id="sourcePreview" alt="Vista previa de la imagen fuente">
-            <div class="preview-meta">
-              <div>
-                <p id="fileName" class="file-name"></p>
-                <p id="fileMeta" class="file-meta"></p>
+            <div id="dropPreview" class="drop-preview" hidden>
+              <img id="sourcePreview" alt="Imagen fuente">
+              <div class="drop-preview-bar">
+                <span id="fileName" class="file-name"></span>
+                <button id="changeImageBtn" class="btn btn-ghost btn-xs" type="button">Cambiar</button>
               </div>
-              <button id="changeImageBtn" class="btn btn-ghost btn-sm" type="button">Cambiar</button>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="controls-grid">
-          <div class="control">
-            <div class="control-label"><label for="normalStrength">Fuerza normal</label><output id="normalStrengthVal">2.0</output></div>
-            <input id="normalStrength" type="range" min="0.2" max="8" step="0.1" value="2.0">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Ajustes de generación</h2>
+            <button id="resetSettingsBtn" class="btn btn-ghost btn-xs" type="button">Restablecer</button>
           </div>
-          <div class="control">
-            <div class="control-label"><label for="normalInvertY">Invertir Y (DirectX)</label><output id="normalInvertYVal">Off</output></div>
-            <label class="switch"><input id="normalInvertY" type="checkbox"><span></span></label>
-          </div>
-          <div class="control">
-            <div class="control-label"><label for="roughnessContrast">Contraste rugosidad</label><output id="roughnessContrastVal">1.00</output></div>
-            <input id="roughnessContrast" type="range" min="0.2" max="2.5" step="0.05" value="1.0">
-          </div>
-          <div class="control">
-            <div class="control-label"><label for="roughnessBias">Brillo rugosidad</label><output id="roughnessBiasVal">0</output></div>
-            <input id="roughnessBias" type="range" min="-100" max="100" step="1" value="0">
-          </div>
-          <div class="control">
-            <div class="control-label"><label for="roughnessInvert">Invertir rugosidad</label><output id="roughnessInvertVal">On</output></div>
-            <label class="switch"><input id="roughnessInvert" type="checkbox" checked><span></span></label>
-          </div>
-          <div class="control">
-            <div class="control-label"><label for="aoStrength">Fuerza AO</label><output id="aoStrengthVal">1.0</output></div>
-            <input id="aoStrength" type="range" min="0" max="3" step="0.05" value="1.0">
-          </div>
-          <div class="control">
-            <div class="control-label"><label for="heightContrast">Contraste height</label><output id="heightContrastVal">1.00</output></div>
-            <input id="heightContrast" type="range" min="0.2" max="2.5" step="0.05" value="1.0">
-          </div>
-          <div class="control">
-            <div class="control-label"><label for="metallicThreshold">Umbral metallic</label><output id="metallicThresholdVal">245</output></div>
-            <input id="metallicThreshold" type="range" min="0" max="255" step="1" value="245">
-          </div>
-        </div>
 
-        <div class="action-row">
+          <div class="settings-group">
+            <h3 class="group-title">Normal</h3>
+            <div class="field">
+              <div class="field-row"><label for="normalStrength">Intensidad</label><output id="normalStrengthVal">2.0</output></div>
+              <input id="normalStrength" type="range" min="0.1" max="10" step="0.1" value="2.0">
+            </div>
+            <div class="field">
+              <div class="field-row"><label for="normalBlur">Suavizado previo</label><output id="normalBlurVal">0</output></div>
+              <input id="normalBlur" type="range" min="0" max="5" step="1" value="0">
+            </div>
+            <div class="field field-toggle">
+              <label for="normalInvertY">Invertir eje Y (DirectX)</label>
+              <label class="switch"><input id="normalInvertY" type="checkbox"><span></span></label>
+            </div>
+            <div class="field field-toggle">
+              <label for="normalInvertX">Invertir eje X</label>
+              <label class="switch"><input id="normalInvertX" type="checkbox"><span></span></label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="group-title">Roughness</h3>
+            <div class="field">
+              <div class="field-row"><label for="roughnessContrast">Contraste</label><output id="roughnessContrastVal">1.00</output></div>
+              <input id="roughnessContrast" type="range" min="0.10" max="3.00" step="0.05" value="1.00">
+            </div>
+            <div class="field">
+              <div class="field-row"><label for="roughnessBrightness">Brillo</label><output id="roughnessBrightnessVal">0</output></div>
+              <input id="roughnessBrightness" type="range" min="-128" max="128" step="1" value="0">
+            </div>
+            <div class="field">
+              <div class="field-row"><label for="roughnessGamma">Gamma</label><output id="roughnessGammaVal">1.00</output></div>
+              <input id="roughnessGamma" type="range" min="0.20" max="3.00" step="0.05" value="1.00">
+            </div>
+            <div class="field field-toggle">
+              <label for="roughnessInvert">Invertir</label>
+              <label class="switch"><input id="roughnessInvert" type="checkbox" checked><span></span></label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="group-title">Ambient Occlusion</h3>
+            <div class="field">
+              <div class="field-row"><label for="aoStrength">Intensidad</label><output id="aoStrengthVal">1.00</output></div>
+              <input id="aoStrength" type="range" min="0.00" max="4.00" step="0.05" value="1.00">
+            </div>
+            <div class="field">
+              <div class="field-row"><label for="aoRadius">Radio</label><output id="aoRadiusVal">4</output></div>
+              <input id="aoRadius" type="range" min="1" max="12" step="1" value="4">
+            </div>
+            <div class="field">
+              <div class="field-row"><label for="aoContrast">Contraste</label><output id="aoContrastVal">1.00</output></div>
+              <input id="aoContrast" type="range" min="0.10" max="3.00" step="0.05" value="1.00">
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="group-title">Height / Displacement</h3>
+            <div class="field">
+              <div class="field-row"><label for="heightContrast">Contraste</label><output id="heightContrastVal">1.00</output></div>
+              <input id="heightContrast" type="range" min="0.10" max="3.00" step="0.05" value="1.00">
+            </div>
+            <div class="field">
+              <div class="field-row"><label for="heightBrightness">Brillo</label><output id="heightBrightnessVal">0</output></div>
+              <input id="heightBrightness" type="range" min="-128" max="128" step="1" value="0">
+            </div>
+            <div class="field">
+              <div class="field-row"><label for="heightBlur">Suavizado</label><output id="heightBlurVal">0</output></div>
+              <input id="heightBlur" type="range" min="0" max="5" step="1" value="0">
+            </div>
+            <div class="field field-toggle">
+              <label for="heightInvert">Invertir</label>
+              <label class="switch"><input id="heightInvert" type="checkbox"><span></span></label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="group-title">Metallic</h3>
+            <div class="field">
+              <div class="field-row"><label for="metallicThreshold">Umbral</label><output id="metallicThresholdVal">245</output></div>
+              <input id="metallicThreshold" type="range" min="0" max="255" step="1" value="245">
+            </div>
+            <div class="field">
+              <div class="field-row"><label for="metallicSoftness">Suavidad</label><output id="metallicSoftnessVal">20</output></div>
+              <input id="metallicSoftness" type="range" min="1" max="128" step="1" value="20">
+            </div>
+            <div class="field field-toggle">
+              <label for="metallicInvert">Invertir</label>
+              <label class="switch"><input id="metallicInvert" type="checkbox"><span></span></label>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <h3 class="group-title">Salida</h3>
+            <div class="field">
+              <div class="field-row"><label for="outputSize">Tamaño máximo</label><output id="outputSizeVal">Original</output></div>
+              <select id="outputSize" class="select-input">
+                <option value="original" selected>Original</option>
+                <option value="4096">4096 px</option>
+                <option value="2048">2048 px</option>
+                <option value="1024">1024 px</option>
+                <option value="512">512 px</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <div class="sidebar-actions">
           <button id="generateBtn" class="btn btn-primary" type="button" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v5h.582m14.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-14.357-2m14.357 2H15"/></svg>
-            Generar mapas PBR
+            <span class="btn-icon" id="genIcon"></span>Generar mapas
           </button>
-          <button id="downloadAllBtn" class="btn btn-secondary" type="button" disabled>Descargar todo (.zip)</button>
+          <button id="downloadAllBtn" class="btn btn-secondary" type="button" disabled>
+            <span class="btn-icon" id="dlAllIcon"></span>Descargar ZIP
+          </button>
         </div>
-        <p class="privacy-note">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 7.5-7 10-4-2.5-7-5-7-10V6l7-3z"/></svg>
-          100% offline. Tus imágenes nunca salen de tu dispositivo.
-        </p>
-      </section>
+      </aside>
 
-      <section class="panel panel-output" aria-labelledby="output-title">
-        <div class="panel-head">
-          <div>
-            <p class="eyebrow">2 · Salida</p>
-            <h2 id="output-title">Mapas PBR generados</h2>
+      <main class="main-content">
+        <section class="panel panel-fill">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Mapas generados</h2>
+              <p class="panel-meta" id="outputMeta">Carga una imagen y genera los mapas PBR.</p>
+            </div>
+            <div class="panel-tools">
+              <button id="open3DBtn" class="btn btn-secondary btn-sm" type="button" disabled>
+                <span class="btn-icon" id="btn3dIcon"></span>Vista 3D
+              </button>
+            </div>
           </div>
-          <p class="panel-hint" id="outputHint">Sube una imagen para comenzar.</p>
-        </div>
+          <div class="maps-grid" id="mapsGrid">
+            <!-- Map cards injected by JS -->
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
 
-        <div class="maps-grid" id="mapsGrid">
-          <article class="map-card" data-map="albedo">
-            <div class="map-head"><h3>Albedo / Base Color</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="albedo" disabled>PNG</button></div>
-            <div class="map-canvas-wrap"><canvas id="canvas-albedo"></canvas><div class="map-placeholder">Esperando imagen</div></div>
-          </article>
-          <article class="map-card" data-map="normal">
-            <div class="map-head"><h3>Normal</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="normal" disabled>PNG</button></div>
-            <div class="map-canvas-wrap"><canvas id="canvas-normal"></canvas><div class="map-placeholder">Esperando imagen</div></div>
-          </article>
-          <article class="map-card" data-map="roughness">
-            <div class="map-head"><h3>Roughness</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="roughness" disabled>PNG</button></div>
-            <div class="map-canvas-wrap"><canvas id="canvas-roughness"></canvas><div class="map-placeholder">Esperando imagen</div></div>
-          </article>
-          <article class="map-card" data-map="ao">
-            <div class="map-head"><h3>Ambient Occlusion</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="ao" disabled>PNG</button></div>
-            <div class="map-canvas-wrap"><canvas id="canvas-ao"></canvas><div class="map-placeholder">Esperando imagen</div></div>
-          </article>
-          <article class="map-card" data-map="height">
-            <div class="map-head"><h3>Height / Displacement</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="height" disabled>PNG</button></div>
-            <div class="map-canvas-wrap"><canvas id="canvas-height"></canvas><div class="map-placeholder">Esperando imagen</div></div>
-          </article>
-          <article class="map-card" data-map="metallic">
-            <div class="map-head"><h3>Metallic</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="metallic" disabled>PNG</button></div>
-            <div class="map-canvas-wrap"><canvas id="canvas-metallic"></canvas><div class="map-placeholder">Esperando imagen</div></div>
-          </article>
+  <div id="previewModal" class="modal" hidden>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="previewTitle" class="modal-title">Vista previa</h3>
+          <p id="previewSub" class="modal-sub"></p>
         </div>
-      </section>
-    </main>
+        <div class="modal-actions">
+          <button id="previewDownloadBtn" class="btn btn-ghost btn-sm" type="button">Descargar PNG</button>
+          <button id="previewCloseBtn" class="btn btn-ghost btn-sm modal-close" type="button" aria-label="Cerrar"></button>
+        </div>
+      </div>
+      <div class="modal-body preview-body">
+        <div class="preview-canvas-wrap" id="previewWrap">
+          <canvas id="previewCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    <footer class="app-footer">
-      <p>img2pbr — Generación PBR local para artistas 3D. Sin subir archivos a ningún servidor.</p>
-    </footer>
+  <div id="viewer3DModal" class="modal" hidden>
+    <div class="modal-backdrop" id="viewer3DBackdrop"></div>
+    <div class="modal-dialog modal-dialog-xl" role="dialog" aria-modal="true" aria-labelledby="viewer3DTitle">
+      <div class="modal-head">
+        <div>
+          <h3 id="viewer3DTitle" class="modal-title">Vista previa 3D</h3>
+          <p class="modal-sub">Motor PBR local. Arrastra para rotar, rueda/pellizco para zoom.</p>
+        </div>
+        <div class="modal-actions">
+          <button id="viewer3DCloseBtn" class="btn btn-ghost btn-sm modal-close" type="button" aria-label="Cerrar"></button>
+        </div>
+      </div>
+      <div class="modal-body viewer3d-body">
+        <div class="viewer3d-canvas-wrap">
+          <canvas id="viewer3DCanvas"></canvas>
+        </div>
+        <div class="viewer3d-controls">
+          <div class="field">
+            <div class="field-row"><label for="view3DModel">Modelo</label></div>
+            <select id="view3DModel" class="select-input">
+              <option value="sphere" selected>Esfera</option>
+              <option value="cube">Cubo</option>
+              <option value="plane">Plano</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="view3DLight">Intensidad luz</label><output id="view3DLightVal">1.50</output></div>
+            <input id="view3DLight" type="range" min="0" max="5" step="0.05" value="1.5">
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="view3DExposure">Exposición</label><output id="view3DExposureVal">1.00</output></div>
+            <input id="view3DExposure" type="range" min="0.1" max="3" step="0.05" value="1.0">
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="view3DNormalScale">Escala normal</label><output id="view3DNormalScaleVal">1.00</output></div>
+            <input id="view3DNormalScale" type="range" min="0" max="2" step="0.05" value="1.0">
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="view3DAOStrength">Fuerza AO</label><output id="view3DAOStrengthVal">1.00</output></div>
+            <input id="view3DAOStrength" type="range" min="0" max="2" step="0.05" value="1.0">
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="view3DDisplacement">Displacement</label><output id="view3DDisplacementVal">0.00</output></div>
+            <input id="view3DDisplacement" type="range" min="0" max="0.3" step="0.01" value="0.0">
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="view3DRotation">Rotación auto</label><output id="view3DRotationVal">On</output></div>
+            <label class="switch"><input id="view3DRotation" type="checkbox" checked><span></span></label>
+          </div>
+          <div class="field">
+            <div class="field-row"><label for="view3DEnv">Entorno</label><output id="view3DEnvVal">0.35</output></div>
+            <input id="view3DEnv" type="range" min="0" max="1" step="0.05" value="0.35">
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="./js/app.js"></script>

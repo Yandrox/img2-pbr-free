@@ -1,4 +1,4 @@
-const CACHE_NAME = 'img2pbr-v1';
+const CACHE_NAME = 'img2pbr-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const ASSETS = [
   './js/app.js',
   './js/pbr.js',
   './js/zip.js',
+  './js/icons.js',
+  './js/viewer3d.js',
   './manifest.webmanifest',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
@@ -31,7 +33,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
