@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#141821">
+  <meta name="description" content="Genera mapas PBR (Normal, Roughness, AO, Height, Metallic) desde una imagen. 100% offline, pensado para artistas 3D.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>img2pbr — Generador de texturas PBR</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="26" height="26" rx="7" fill="url(#g)"/>
+            <path d="M10 21l4-5 3 3 2-2 3 4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="1.8" fill="#fff" opacity=".9"/>
+            <defs><linearGradient id="g" x1="3" y1="3" x2="29" y2="29"><stop stop-color="#6AE3FF"/><stop offset="1" stop-color="#7C5CFF"/></linearGradient></defs>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-name">img2pbr</p>
+          <p class="brand-tag">PBR Texture Generator</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="statusBadge" class="status-badge" role="status" aria-live="polite">
+          <span class="status-dot"></span> Listo
+        </span>
+        <button id="installBtn" class="btn btn-ghost" type="button" hidden>Instalar app</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel panel-input" aria-labelledby="input-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">1 · Entrada</p>
+            <h1 id="input-title">Imagen fuente</h1>
+          </div>
+          <p class="panel-hint">PNG, JPG, WebP. El procesamiento se realiza localmente en tu dispositivo.</p>
+        </div>
+
+        <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Subir imagen fuente">
+          <input id="fileInput" type="file" accept="image/*" hidden>
+          <div class="dropzone-empty" id="dropEmpty">
+            <div class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4m0 0l4 4m-4-4L8 8"/><path d="M4 18v1a1 1 0 001 1h14a1 1 0 001-1v-1"/></svg>
+            </div>
+            <p class="drop-title">Arrastra una imagen o haz clic para subir</p>
+            <p class="drop-sub">La textura base se usará para generar los mapas PBR</p>
+          </div>
+          <div class="dropzone-preview" id="dropPreview" hidden>
+            <img id="sourcePreview" alt="Vista previa de la imagen fuente">
+            <div class="preview-meta">
+              <div>
+                <p id="fileName" class="file-name"></p>
+                <p id="fileMeta" class="file-meta"></p>
+              </div>
+              <button id="changeImageBtn" class="btn btn-ghost btn-sm" type="button">Cambiar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control">
+            <div class="control-label"><label for="normalStrength">Fuerza normal</label><output id="normalStrengthVal">2.0</output></div>
+            <input id="normalStrength" type="range" min="0.2" max="8" step="0.1" value="2.0">
+          </div>
+          <div class="control">
+            <div class="control-label"><label for="normalInvertY">Invertir Y (DirectX)</label><output id="normalInvertYVal">Off</output></div>
+            <label class="switch"><input id="normalInvertY" type="checkbox"><span></span></label>
+          </div>
+          <div class="control">
+            <div class="control-label"><label for="roughnessContrast">Contraste rugosidad</label><output id="roughnessContrastVal">1.00</output></div>
+            <input id="roughnessContrast" type="range" min="0.2" max="2.5" step="0.05" value="1.0">
+          </div>
+          <div class="control">
+            <div class="control-label"><label for="roughnessBias">Brillo rugosidad</label><output id="roughnessBiasVal">0</output></div>
+            <input id="roughnessBias" type="range" min="-100" max="100" step="1" value="0">
+          </div>
+          <div class="control">
+            <div class="control-label"><label for="roughnessInvert">Invertir rugosidad</label><output id="roughnessInvertVal">On</output></div>
+            <label class="switch"><input id="roughnessInvert" type="checkbox" checked><span></span></label>
+          </div>
+          <div class="control">
+            <div class="control-label"><label for="aoStrength">Fuerza AO</label><output id="aoStrengthVal">1.0</output></div>
+            <input id="aoStrength" type="range" min="0" max="3" step="0.05" value="1.0">
+          </div>
+          <div class="control">
+            <div class="control-label"><label for="heightContrast">Contraste height</label><output id="heightContrastVal">1.00</output></div>
+            <input id="heightContrast" type="range" min="0.2" max="2.5" step="0.05" value="1.0">
+          </div>
+          <div class="control">
+            <div class="control-label"><label for="metallicThreshold">Umbral metallic</label><output id="metallicThresholdVal">245</output></div>
+            <input id="metallicThreshold" type="range" min="0" max="255" step="1" value="245">
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="generateBtn" class="btn btn-primary" type="button" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v5h.582m14.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-14.357-2m14.357 2H15"/></svg>
+            Generar mapas PBR
+          </button>
+          <button id="downloadAllBtn" class="btn btn-secondary" type="button" disabled>Descargar todo (.zip)</button>
+        </div>
+        <p class="privacy-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 7.5-7 10-4-2.5-7-5-7-10V6l7-3z"/></svg>
+          100% offline. Tus imágenes nunca salen de tu dispositivo.
+        </p>
+      </section>
+
+      <section class="panel panel-output" aria-labelledby="output-title">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">2 · Salida</p>
+            <h2 id="output-title">Mapas PBR generados</h2>
+          </div>
+          <p class="panel-hint" id="outputHint">Sube una imagen para comenzar.</p>
+        </div>
+
+        <div class="maps-grid" id="mapsGrid">
+          <article class="map-card" data-map="albedo">
+            <div class="map-head"><h3>Albedo / Base Color</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="albedo" disabled>PNG</button></div>
+            <div class="map-canvas-wrap"><canvas id="canvas-albedo"></canvas><div class="map-placeholder">Esperando imagen</div></div>
+          </article>
+          <article class="map-card" data-map="normal">
+            <div class="map-head"><h3>Normal</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="normal" disabled>PNG</button></div>
+            <div class="map-canvas-wrap"><canvas id="canvas-normal"></canvas><div class="map-placeholder">Esperando imagen</div></div>
+          </article>
+          <article class="map-card" data-map="roughness">
+            <div class="map-head"><h3>Roughness</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="roughness" disabled>PNG</button></div>
+            <div class="map-canvas-wrap"><canvas id="canvas-roughness"></canvas><div class="map-placeholder">Esperando imagen</div></div>
+          </article>
+          <article class="map-card" data-map="ao">
+            <div class="map-head"><h3>Ambient Occlusion</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="ao" disabled>PNG</button></div>
+            <div class="map-canvas-wrap"><canvas id="canvas-ao"></canvas><div class="map-placeholder">Esperando imagen</div></div>
+          </article>
+          <article class="map-card" data-map="height">
+            <div class="map-head"><h3>Height / Displacement</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="height" disabled>PNG</button></div>
+            <div class="map-canvas-wrap"><canvas id="canvas-height"></canvas><div class="map-placeholder">Esperando imagen</div></div>
+          </article>
+          <article class="map-card" data-map="metallic">
+            <div class="map-head"><h3>Metallic</h3><button class="btn btn-ghost btn-sm dl-btn" data-download="metallic" disabled>PNG</button></div>
+            <div class="map-canvas-wrap"><canvas id="canvas-metallic"></canvas><div class="map-placeholder">Esperando imagen</div></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>img2pbr — Generación PBR local para artistas 3D. Sin subir archivos a ningún servidor.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
